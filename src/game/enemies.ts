@@ -24,6 +24,7 @@ function toTemplate(c: any): CardTemplate {
     health: c.health,
     rarity: c.rarity ?? 'Common',
     charge: c.charge ?? false,
+    taunt: c.taunt ?? false,
     effects: (c.effects ?? []).map((e: any) => ({ ...e })),
   }
 }

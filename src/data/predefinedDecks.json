@@ -19,7 +19,8 @@
             "target": "opponent"
           }
         ],
-        "rarity": "Common"
+        "rarity": "Common",
+        "description": "Ataca de inmediato al entrar en juego"
       },
       {
         "name": "Rayo Heterosexualizador",
@@ -36,7 +37,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Daño directo al objetivo rival"
       },
       {
         "name": "Kevin acuatico",
@@ -47,7 +49,8 @@
         "health": 2,
         "effects": [],
         "rarity": "Rare",
-        "charge": false
+        "charge": false,
+        "description": "Agresivo de bajo coste para presionar"
       },
       {
         "name": "Arma de doble filo",
@@ -69,7 +72,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Daña al rival a cambio de vida propia"
       },
       {
         "name": "Posta bardo",
@@ -80,7 +84,8 @@
         "health": 2,
         "effects": [],
         "rarity": "Rare",
-        "charge": false
+        "charge": false,
+        "description": "Gran potencia de ataque inicial"
       },
       {
         "name": "Daño minimo",
@@ -97,7 +102,8 @@
         "rarity": "Epic",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Daño masivo directo de remate"
       },
       {
         "name": "Kevin acuatico",
@@ -108,7 +114,8 @@
         "health": 2,
         "effects": [],
         "rarity": "Rare",
-        "charge": false
+        "charge": false,
+        "description": "Agresivo de bajo coste para presionar"
       },
       {
         "name": "Rayo Heterosexualizador",
@@ -125,7 +132,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Daño directo al objetivo rival"
       },
       {
         "name": "Maurito Asaltante",
@@ -142,7 +150,8 @@
             "target": "opponent"
           }
         ],
-        "rarity": "Common"
+        "rarity": "Common",
+        "description": "Ataca de inmediato al entrar en juego"
       },
       {
         "name": "Arma de doble filo",
@@ -164,7 +173,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Daña al rival a cambio de vida propia"
       }
     ]
   },
@@ -189,7 +199,8 @@
         ],
         "rarity": "Common",
         "charge": false,
-        "taunt": true
+        "taunt": true,
+        "description": "Defensor resistente de juego temprano"
       },
       {
         "name": "Barrera Absoluta",
@@ -206,7 +217,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Otorga un escudo defensivo sólido"
       },
       {
         "name": "Bendición de Vida",
@@ -228,7 +240,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Please take this"
       },
       {
         "name": "Purga de Fuego",
@@ -245,7 +258,8 @@
         "rarity": "Rare",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Limpieza de amenazas enemigas"
       },
       {
         "name": "Coloso de Piedra",
@@ -263,7 +277,8 @@
         ],
         "rarity": "Epic",
         "charge": false,
-        "taunt": true
+        "taunt": true,
+        "description": "Muralla inamovible de juego tardío"
       },
       {
         "name": "Posta 2015",
@@ -280,7 +295,8 @@
           }
         ],
         "rarity": "Legendary",
-        "charge": false
+        "charge": false,
+        "description": "Rematador devastador con impacto directo"
       },
       {
         "name": "Kustin Guardián",
@@ -298,7 +314,8 @@
         ],
         "rarity": "Common",
         "charge": false,
-        "taunt": true
+        "taunt": true,
+        "description": "Defensor resistente de juego temprano"
       },
       {
         "name": "Barrera Absoluta",
@@ -315,7 +332,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Otorga un escudo defensivo sólido"
       },
       {
         "name": "Bendición de Vida",
@@ -337,7 +355,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Please take this"
       },
       {
         "name": "Coloso de Piedra",
@@ -355,7 +374,8 @@
         ],
         "rarity": "Epic",
         "charge": false,
-        "taunt": true
+        "taunt": true,
+        "description": "Muralla inamovible de juego tardío"
       }
     ]
   },
@@ -373,7 +393,8 @@
         "health": 3,
         "effects": [],
         "rarity": "Common",
-        "charge": false
+        "charge": false,
+        "description": "Unidad equilibrada de turno 1"
       },
       {
         "name": "Arti de la UOCRA",
@@ -384,7 +405,8 @@
         "health": 3,
         "effects": [],
         "rarity": "Common",
-        "charge": false
+        "charge": false,
+        "description": "Estadísticas sólidas para dominar mesa"
       },
       {
         "name": "Caballero Veterano",
@@ -395,7 +417,8 @@
         "health": 4,
         "effects": [],
         "rarity": "Rare",
-        "charge": false
+        "charge": false,
+        "description": "Presencia fuerte en curva de turno 3"
       },
       {
         "name": "Campeón de la Arena",
@@ -406,7 +429,8 @@
         "health": 5,
         "effects": [],
         "rarity": "Rare",
-        "charge": false
+        "charge": false,
+        "description": "Unidad para intercambios favorables"
       },
       {
         "name": "Éxito Táctico",
@@ -428,7 +452,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Ventaja combinada de vida y recursos"
       },
       {
         "name": "Gino de Fuego",
@@ -445,7 +470,8 @@
           }
         ],
         "rarity": "Epic",
-        "charge": false
+        "charge": false,
+        "description": "Impacto inmediato al entrar al tablero"
       },
       {
         "name": "Arti de la UOCRA",
@@ -456,7 +482,8 @@
         "health": 3,
         "effects": [],
         "rarity": "Common",
-        "charge": false
+        "charge": false,
+        "description": "Estadísticas sólidas para dominar mesa"
       },
       {
         "name": "Caballero Veterano",
@@ -467,7 +494,8 @@
         "health": 4,
         "effects": [],
         "rarity": "Rare",
-        "charge": false
+        "charge": false,
+        "description": "Presencia fuerte en curva de turno 3"
       },
       {
         "name": "Éxito Táctico",
@@ -489,7 +517,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Ventaja combinada de vida y recursos"
       },
       {
         "name": "Guerrero pajero",
@@ -500,7 +529,8 @@
         "health": 3,
         "effects": [],
         "rarity": "Common",
-        "charge": false
+        "charge": false,
+        "description": "Unidad equilibrada de turno 1"
       }
     ]
   },
@@ -524,7 +554,8 @@
           }
         ],
         "rarity": "Common",
-        "charge": false
+        "charge": false,
+        "description": "Por cada gordona siempre hay otro mas"
       },
       {
         "name": "Spam de maurito",
@@ -546,7 +577,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Hechizo de bajo coste para cadenas"
       },
       {
         "name": "Catalizador de Gordonas",
@@ -564,7 +596,8 @@
           }
         ],
         "rarity": "Rare",
-        "charge": false
+        "charge": false,
+        "description": "Motor del combo de bajo coste"
       },
       {
         "name": "Mister-Chispa",
@@ -581,7 +614,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Daño pequeño y recursivo para combos"
       },
       {
         "name": "Santerk viajero",
@@ -599,7 +633,8 @@
           }
         ],
         "rarity": "Epic",
-        "charge": false
+        "charge": false,
+        "description": "Rematador por cantidad de jugadas"
       },
       {
         "name": "Gordona Furioso",
@@ -623,7 +658,8 @@
         "rarity": "Rare",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Potencia la ofensiva combinada"
       },
       {
         "name": "Spam de maurito",
@@ -645,7 +681,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Hechizo de bajo coste para cadenas"
       },
       {
         "name": "Mister-Chispa",
@@ -662,7 +699,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Daño pequeño y recursivo para combos"
       },
       {
         "name": "Gordona Replicante",
@@ -679,7 +717,8 @@
           }
         ],
         "rarity": "Common",
-        "charge": false
+        "charge": false,
+        "description": "Por cada gordona siempre hay otro mas"
       },
       {
         "name": "Catalizador de Gordonas",
@@ -697,7 +736,8 @@
           }
         ],
         "rarity": "Rare",
-        "charge": false
+        "charge": false,
+        "description": "Motor del combo de bajo coste"
       }
     ]
   },
@@ -721,7 +761,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Curación neutra básica comodín"
       },
       {
         "name": "Escudo Mágico UOCRA",
@@ -738,7 +779,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Escudo de protección"
       },
       {
         "name": "Maurito Errante",
@@ -755,7 +797,8 @@
           }
         ],
         "rarity": "Common",
-        "charge": false
+        "charge": false,
+        "description": "Criatura versátil para cualquier mazo"
       },
       {
         "name": "Proyectil Arcano Neutral",
@@ -772,7 +815,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Daño directo comodín multipurpose"
       },
       {
         "name": "Centinela de Piedra",
@@ -790,7 +834,8 @@
         ],
         "rarity": "Common",
         "charge": false,
-        "taunt": true
+        "taunt": true,
+        "description": "Duro como la piedra"
       },
       {
         "name": "Posta 2013 Ancestral",
@@ -807,7 +852,8 @@
           }
         ],
         "rarity": "Legendary",
-        "charge": false
+        "charge": false,
+        "description": "Gran amenaza neutra para cerrar partidas"
       },
       {
         "name": "Escudo Mágico UOCRA",
@@ -824,7 +870,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Escudo de protección"
       },
       {
         "name": "Maurito Errante",
@@ -841,7 +888,8 @@
           }
         ],
         "rarity": "Common",
-        "charge": false
+        "charge": false,
+        "description": "Criatura versátil para cualquier mazo"
       },
       {
         "name": "Proyectil Arcano Neutral",
@@ -858,7 +906,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Daño directo comodín multipurpose"
       },
       {
         "name": "Poción de Curación Base",
@@ -875,7 +924,8 @@
         "rarity": "Common",
         "attack": 0,
         "health": 0,
-        "charge": true
+        "charge": true,
+        "description": "Curación neutra básica comodín"
       }
     ]
   }

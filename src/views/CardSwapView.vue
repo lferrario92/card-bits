@@ -9,6 +9,7 @@ import { useCredits } from '@/composables/useCredits'
 import { useAuth } from '@/composables/useAuth'
 
 const { credits, setCredits } = useCredits()
+const { user } = useAuth()
 
 // Proper Card component that forwards ref to the root element
 const Card = defineComponent({
@@ -69,6 +70,16 @@ const currentPackSize = ref(5)
 // Boosters fetched from Supabase
 const boosters = ref<DbBooster[]>([])
 const openError = ref<string | null>(null)
+
+// Filter boosters based on is_released property
+// lferrario92 can see all boosters, others only see released ones
+const visibleBoosters = computed(() => {
+  const isSpecialUser = user.value?.email === 'lferrario92@gmail.com'
+  if (isSpecialUser) {
+    return boosters.value
+  }
+  return boosters.value.filter(b => b.is_released !== false)
+})
 
 /**
  * A booster can only be opened when the shared balance covers its price.
@@ -565,7 +576,7 @@ onUnmounted(() => {
               {{ openError }}
             </p>
             <div
-              v-for="booster in boosters"
+              v-for="booster in visibleBoosters"
               :key="booster.id"
               class="flex flex-col items-center gap-2"
             >

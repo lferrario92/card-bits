@@ -61,6 +61,7 @@ export interface DbBooster {
   release_date: string | null
   /** Only TCG-relevant boosters (true) are listed in the swap view. */
   tcg_booster: boolean
+  is_released: boolean
 }
 
 export interface DbOpenedCard {
@@ -122,17 +123,20 @@ export async function fetchAvailableBoosters(): Promise<DbBooster[]> {
     const { data, timestamp } = JSON.parse(cached)
     const now = Date.now()
     if (now - timestamp < CACHE_DURATION) {
-      return data
+      // Ensure cached data has is_released field
+      const dataWithReleased = (data ?? []).map((b: any) => ({
+        ...b,
+        is_released: b.is_released !== false
+      }))
+      return dataWithReleased
     }
   }
 
   // Fetch fresh data — only boosters flagged for the TCG market.
-  const today = new Date().toISOString().split('T')[0]
   const { data, error } = await supabase
     .from('boosters')
-    .select('id, name, description, price, card_count, cover_image, release_date, tcg_booster')
+    .select('id, name, description, price, card_count, cover_image, release_date, tcg_booster, is_released')
     .eq('tcg_booster', true)
-    .lte('release_date', today)
     .order('price', { ascending: true })
 
   if (error) throw error

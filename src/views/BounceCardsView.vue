@@ -126,10 +126,6 @@ function playerAttack(attackerId: number, target: BoardCreature | 'hero'): boole
   return controller.attack(attackerId, target === 'hero' ? { type: 'hero' } : { type: 'creature', instanceId: target.instanceId })
 }
 
-function playerDraw() {
-  controller.drawCard()
-}
-
 function playerEndTurn() {
   controller.endTurn()
 }
@@ -162,6 +158,8 @@ const selectedCard = ref<CardData | null>(null)
 const playing = ref(false)
 const message = ref('')
 const showPanel = ref(false)
+const showDeckModal = ref(false)
+const showDiscardModal = ref(false)
 
 // --- Combat targeting ---
 const attackerId = ref<number | null>(null)
@@ -187,12 +185,6 @@ const topDiscard = computed(() => state.value.discardPile[state.value.discardPil
 function captureDrawOrigin() {
   const rect = deckEl.value?.getBoundingClientRect()
   drawOrigin.value = rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null
-}
-
-function onDrawClick() {
-  if (!isPlayerTurn.value || !canDraw.value) return
-  captureDrawOrigin()
-  playerDraw()
 }
 
 function exitView() {
@@ -257,13 +249,31 @@ function onPlayerCreatureClick(c: BoardCreature) {
 function onOpponentCreatureClick(c: BoardCreature) {
   const a = attacker.value
   if (!a || !isPlayerTurn.value) return
-  if (playerAttack(a.instanceId, c)) attackerId.value = null
+  const success = playerAttack(a.instanceId, c)
+  if (success) {
+    attackerId.value = null
+  } else {
+    // Check if blocked by taunt
+    const hasTaunt = state.value.opponentBoard.some(creature => creature.taunt && creature.hp > 0)
+    if (hasTaunt && !c.taunt) {
+      flash('Must attack taunt creatures first!')
+    }
+  }
 }
 
 function onOpponentHeroClick() {
   const a = attacker.value
   if (!a || !isPlayerTurn.value) return
-  if (playerAttack(a.instanceId, 'hero')) attackerId.value = null
+  const success = playerAttack(a.instanceId, 'hero')
+  if (success) {
+    attackerId.value = null
+  } else {
+    // Check if blocked by taunt
+    const hasTaunt = state.value.opponentBoard.some(creature => creature.taunt && creature.hp > 0)
+    if (hasTaunt) {
+      flash('Must attack taunt creatures first!')
+    }
+  }
 }
 
 function onReset() {
@@ -333,6 +343,33 @@ const resetSizes = () => {
   cardHeight.value = 92
   useAutoSize.value = false
 }
+
+const seeDeckCards = () => {
+  showDeckModal.value = true
+}
+
+const seeDiscardCards = () => {
+  showDiscardModal.value = true
+}
+
+// Get all deck cards (draw pile + discard pile + hand) shuffled
+const deckCards = computed(() => {
+  const allCards = [
+    ...state.value.drawPile,
+    ...state.value.discardPile,
+    ...state.value.hand
+  ]
+  // Fisher-Yates shuffle
+  const shuffled = [...allCards]
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+  }
+  return shuffled
+})
+
+// Get discard pile cards (no shuffle, show in discard order)
+const discardCards = computed(() => state.value.discardPile)
 
 const updateContainerWidth = () => {
   const el = document.querySelector('.bounce-container')
@@ -603,7 +640,7 @@ onUnmounted(() => {
     <!-- Bottom bar: deck | player life | discard -->
     <footer class="flex-shrink-0 ml-12 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-t border-gray-200 dark:border-gray-700 px-3 pt-1.5 safe-area-bottom">
       <div class="flex items-center gap-2">
-        <button ref="deckEl" @click="onDrawClick" :disabled="!isPlayerTurn || !canDraw"
+        <button ref="deckEl" @click="seeDeckCards" :disabled="!isPlayerTurn || !canDraw"
           :class="['flex-shrink-0 flex flex-col items-center gap-0.5 transition-transform', (isPlayerTurn && canDraw) ? 'hover:-translate-y-0.5 active:translate-y-0' : 'opacity-60']"
           title="Draw a card">
           <div class="relative w-11 h-12">
@@ -620,7 +657,7 @@ onUnmounted(() => {
           <HealthBar :entity="state.player" accent="player" />
         </div>
 
-        <div class="flex-shrink-0 flex flex-col items-center gap-0.5">
+        <button @click="seeDiscardCards" class="flex-shrink-0 flex flex-col items-center gap-0.5 transition-transform hover:-translate-y-0.5 active:translate-y-0" title="View discard pile">
           <div class="relative w-11 h-12">
             <div v-if="topDiscard" class="absolute inset-0 rounded-lg overflow-hidden border border-white/30 shadow-md">
               <img :src="topDiscard.image" :alt="topDiscard.title" class="w-full h-full object-cover" draggable="false" />
@@ -633,7 +670,7 @@ onUnmounted(() => {
             </div>
           </div>
           <span class="text-[9px] leading-none text-gray-400 dark:text-gray-500">Discard</span>
-        </div>
+        </button>
       </div>
     </footer>
 
@@ -669,6 +706,54 @@ onUnmounted(() => {
       @menu="onMenu"
       @decks="onDeckbuilder"
     />
+
+    <!-- Deck cards modal -->
+    <div v-if="showDeckModal" class="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" @click="showDeckModal = false">
+      <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-2xl w-full max-h-[80vh] overflow-hidden shadow-2xl" @click.stop>
+        <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+          <h2 class="text-lg font-bold text-gray-900 dark:text-white">Deck Cards ({{ deckCards.length }})</h2>
+          <button @click="showDeckModal = false" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-lg font-bold">✕</button>
+        </div>
+        <div class="p-4 overflow-y-auto max-h-[calc(80vh-80px)]">
+          <div class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-3">
+            <div
+              v-for="(card, idx) in deckCards"
+              :key="idx"
+              class="aspect-[3/4] rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-900 relative border-2"
+            >
+              <img :src="card.image" :alt="card.title" class="w-full h-full object-cover" />
+              <div class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/60 text-white text-[10px] font-bold">
+                {{ card.manaCost }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Discard cards modal -->
+    <div v-if="showDiscardModal" class="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" @click="showDiscardModal = false">
+      <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-2xl w-full max-h-[80vh] overflow-hidden shadow-2xl" @click.stop>
+        <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+          <h2 class="text-lg font-bold text-gray-900 dark:text-white">Discard Pile ({{ discardCards.length }})</h2>
+          <button @click="showDiscardModal = false" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-lg font-bold">✕</button>
+        </div>
+        <div class="p-4 overflow-y-auto max-h-[calc(80vh-80px)]">
+          <div class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-3">
+            <div
+              v-for="(card, idx) in discardCards"
+              :key="idx"
+              class="aspect-[3/4] rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-900 relative border-2"
+            >
+              <img :src="card.image" :alt="card.title" class="w-full h-full object-cover" />
+              <div class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/60 text-white text-[10px] font-bold">
+                {{ card.manaCost }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 

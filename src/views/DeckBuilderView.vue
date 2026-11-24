@@ -297,7 +297,27 @@ function usePredefinedDeck(deck: any) {
 }
 
 function openCardModal(card: any) {
-  selectedCard.value = card
+  // Convert predefined deck card to format expected by TcgCard
+  selectedCard.value = {
+    cards: {
+      id: card.name,
+      name: card.name,
+      image: card.image,
+      rarity: card.rarity || 'Common',
+      description: card.description || '',
+      tcg_available: true,
+      tcg_combat_data: {
+        type: card.type,
+        manaCost: card.manaCost,
+        attack: card.attack,
+        health: card.health,
+        charge: card.charge,
+        taunt: card.taunt,
+        effects: card.effects || [],
+      },
+    },
+    count: 1,
+  }
   cardModalOpen.value = true
 }
 
@@ -560,38 +580,17 @@ function closeCardModal() {
   </div>
 
   <!-- Card Detail Modal -->
-  <div v-if="cardModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" @click="closeCardModal">
-    <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-md w-full mx-4 overflow-hidden shadow-2xl" @click.stop>
-      <div class="relative">
-        <img :src="selectedCard?.image" :alt="selectedCard?.name" class="w-full h-64 object-cover" />
-        <button @click="closeCardModal" class="absolute top-2 right-2 w-8 h-8 flex items-center justify-center rounded-full bg-black/60 text-white text-lg font-bold">✕</button>
-        <div class="absolute top-2 left-2 px-3 py-1 rounded-full bg-blue-500 text-white text-xs font-bold border border-white/20">
-          {{ selectedCard?.manaCost }} mana
+  <div v-if="cardModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" @click="closeCardModal">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl" @click.stop>
+      <div class="relative h-[60vh] flex items-center justify-center">
+        <button @click="closeCardModal" class="absolute top-2 right-2 z-10 w-8 h-8 flex items-center justify-center rounded-full bg-black/60 text-white text-lg font-bold">✕</button>
+        <div class="w-full h-full flex items-center justify-center scale-85 origin-center">
+          <TcgCard :card="selectedCard" fill />
         </div>
       </div>
-      <div class="p-4">
-        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1">{{ selectedCard?.name }}</h3>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">{{ selectedCard?.type }}</p>
-
-        <div v-if="selectedCard?.type === 'creature'" class="flex items-center gap-4 mb-3">
-          <span class="text-red-400 font-bold">🗡 {{ selectedCard?.attack }}</span>
-          <span class="text-green-400 font-bold">❤ {{ selectedCard?.health }}</span>
-          <span v-if="selectedCard?.charge" class="text-yellow-400 font-bold">⚡ Charge</span>
-        </div>
-
-        <div v-if="selectedCard?.effects && selectedCard.effects.length > 0" class="mb-4">
-          <h4 class="text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Effects:</h4>
-          <div class="space-y-1">
-            <div v-for="(effect, idx) in selectedCard.effects" :key="idx" class="text-sm text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 rounded px-3 py-2">
-              {{ effect.action }} {{ effect.value }} to {{ effect.target === 'all' ? 'all' : effect.target }}
-            </div>
-          </div>
-        </div>
-
-        <div v-if="!hasCard(selectedCard)" class="mt-4 p-3 bg-amber-100 dark:bg-amber-900/30 rounded-lg border border-amber-300 dark:border-amber-700">
-          <p class="text-sm text-amber-800 dark:text-amber-200 font-semibold">⚠️ You don't own this card yet</p>
-          <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">Open boosters to collect it!</p>
-        </div>
+      <div v-if="!hasCard({ name: selectedCard?.cards?.name })" class="p-4 bg-amber-100 dark:bg-amber-900/30 border-t border-amber-300 dark:border-amber-700">
+        <p class="text-sm text-amber-800 dark:text-amber-200 font-semibold">⚠️ You don't own this card yet</p>
+        <p class="text-xs text-amber-700 dark:text-amber-300 mt-1">Open boosters to collect it!</p>
       </div>
     </div>
   </div>
