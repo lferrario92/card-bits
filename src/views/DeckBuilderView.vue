@@ -609,13 +609,13 @@ function closeCardModal() {
 </template>
 <style scoped>
 .predefinedDecks {
-  background-image: url('/assets/local_cards/gordona/right.jpg');
+  background-image: url('/local_cards/gordona/right.jpg');
   background-size: cover;
   background-position: center;
   text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
 }
 .customDecks {
-  background-image: url('/assets/local_cards/base2025ext/galbo_fumando.jpg');
+  background-image: url('/local_cards/base2025ext/galbo_fumando.jpg');
   background-size: cover;
   background-position: center;
   text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);

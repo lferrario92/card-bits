@@ -168,6 +168,6 @@ function vsPlayer() {
 
 .onlineMode {
   background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
-    url('/assets/local_cards/gordona/contento.jpg');
+    url('/local_cards/gordona/contento.jpg');
 }
 </style>
