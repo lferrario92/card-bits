@@ -81,10 +81,6 @@ const rarityBorderClass = computed(() => {
     <div class="absolute bg-blue-500 top-1 left-1 w-6 h-6 flex items-center justify-center border border-white/20 text-white text-xs font-bold rounded-full">
       {{ view.cards.tcg_combat_data?.manaCost }}
     </div>
-    <div v-if="view.cards.tcg_combat_data?.taunt"
-      class="absolute top-1 left-8 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[9px] font-bold shadow">
-      🛡 Taunt
-    </div>
     <span class="absolute right-1 top-1 text-white text-xs font-bold text-shadow drop-shadow-lg px-1 rounded"
       :class="{
         'inBooster right-2 top-2': $route?.name === 'CardSwap',
@@ -129,7 +125,14 @@ const rarityBorderClass = computed(() => {
             'text-xs': !compact
           }"
         >
-          <span v-if="view.cards.tcg_combat_data.charge" class="text-yellow-400">⚡</span>
+          <div v-if="view.cards.tcg_combat_data?.taunt"
+            class="absolute -top-5 right-0 px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-bold shadow">
+            🛡 Taunt
+          </div>
+          <div v-if="view.cards.tcg_combat_data?.charge"
+            class="absolute -top-5 right-0 px-1.5 py-0.5 rounded bg-orange-700 text-white text-[10px] font-bold shadow">
+            ⚡ Charge
+          </div>
           🗡 {{ view.cards.tcg_combat_data.attack }} / ❤ {{ view.cards.tcg_combat_data.health }}
         </div>
         <div
