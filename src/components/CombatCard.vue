@@ -12,6 +12,19 @@ const props = withDefaults(defineProps<Props>(), {
   compact: false
 })
 
+const getEffectValue = (effect: any) => {
+  if (effect.scaleBy) {
+    return effect.value
+  }
+  if (effect.action === 'buff_board') {
+    return effect.value + '+'
+  }
+  if (typeof effect.value === 'object' && effect.value !== null) {
+    return effect.value.name ?? effect.value.title
+  }
+  return effect.value
+}
+
 const rarityBorderClass = computed(() => {
   const rarity = props.card.rarity?.toLowerCase()
   switch (rarity) {
@@ -59,8 +72,9 @@ const rarityBorderClass = computed(() => {
         </div>
         <div v-if="card.effects && card.effects.length > 0" class="mt-1 pt-1 border-t border-gray-600">
           <div v-for="(effect, idx) in card.effects" :key="idx" class="text-gray-300">
-            {{ effect.action }} {{ effect.value }} to {{ effect.target === 'all' ? 'all' : effect.target }}
+            {{ effect.action }} {{ getEffectValue(effect) }} to {{ effect.target === 'all' ? 'all' : effect.target }}
             <span v-if="effect.statTarget">({{ effect.statTarget }})</span>
+            <span v-if="effect.trigger" class="text-cyan-300"> [{{ effect.trigger }}]</span>
           </div>
         </div>
       </div>

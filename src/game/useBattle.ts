@@ -1,8 +1,11 @@
 import { computed, reactive, ref } from 'vue'
-import type { AttackTarget, BattlePhase, BoardCreature, CardData, CardEffect, CardTemplate, Entity, Side } from './types'
+import type { AttackTarget, BattlePhase, BoardCreature, CardData, CardEffect, CardTemplate, EffectTrigger, Entity, Side } from './types'
 
 /** Hard cap on maximum mana per turn. */
 const MANA_CAP = 10
+
+/** Maximum creatures a player may have on the board at once. */
+const MAX_BOARD_SIZE = 10
 
 export interface BattleApi {
   state: BattleState
@@ -208,15 +211,58 @@ export function useBattle(config: BattleConfig) {
     markChanged()
   }
 
+  /**
+   * Remove dead creatures from both boards and fire their on_death
+   * (Deathrattle) effects. Deathrattles can themselves kill creatures
+   * (e.g. via taunt redirects), so this loops until the boards are stable.
+   */
   function cleanupDead() {
-    const deadPlayer = state.playerBoard.filter(c => c.hp <= 0)
-    const deadOpponent = state.opponentBoard.filter(c => c.hp <= 0)
-    for (const c of deadPlayer) state.discardPile = [...state.discardPile, c.card]
-    for (const c of deadOpponent) state.opponentDiscardPile = [...state.opponentDiscardPile, c.card]
-    const p = state.playerBoard.length, o = state.opponentBoard.length
-    state.playerBoard = state.playerBoard.filter(c => c.hp > 0)
-    state.opponentBoard = state.opponentBoard.filter(c => c.hp > 0)
-    if (deadPlayer.length || deadOpponent.length || p !== state.playerBoard.length || o !== state.opponentBoard.length) markChanged()
+    for (let guard = 0; guard < 20; guard++) {
+      const deadPlayer = state.playerBoard.filter(c => c.hp <= 0)
+      const deadOpponent = state.opponentBoard.filter(c => c.hp <= 0)
+      if (!deadPlayer.length && !deadOpponent.length) return
+
+      // Remove first so a deathrattle can't retrigger the same creature.
+      state.playerBoard = state.playerBoard.filter(c => c.hp > 0)
+      state.opponentBoard = state.opponentBoard.filter(c => c.hp > 0)
+
+      for (const c of [...deadPlayer, ...deadOpponent]) {
+        // Exiled tokens vanish; regular creatures go to the discard pile.
+        if (!c.exileOnDeath) {
+          if (c.side === 'player') state.discardPile = [...state.discardPile, c.card]
+          else state.opponentDiscardPile = [...state.opponentDiscardPile, c.card]
+        }
+        triggerOnDeathEffects(c.card, c.side)
+        if (state.winner) return
+      }
+      markChanged()
+    }
+  }
+
+  /**
+   * Resolve every 'on_death' effect on a creature that just died. `ownerSide`
+   * is the side that controlled the creature, so 'self'/'opponent' targets
+   * resolve relative to its owner.
+   */
+  function triggerOnDeathEffects(card: CardData, ownerSide: Side) {
+    if (!card.effects?.some(e => e.trigger === 'on_death')) return
+    resolveEffects(card.effects, ownerSide, card, 'on_death')
+  }
+
+  /**
+   * Fire 'on_turn_end' effects for every living creature on `side`'s board,
+   * in board order. Summons/deaths during resolution are handled by
+   * cleanupDead; the snapshot iteration keeps newly summoned creatures from
+   * firing on the same turn end.
+   */
+  function triggerTurnEndEffects(side: Side) {
+    for (const creature of [...boardForSide(side)]) {
+      if (state.winner) return
+      if (creature.hp <= 0) continue
+      if (!creature.card.effects?.some(e => e.trigger === 'on_turn_end')) continue
+      resolveEffects(creature.card.effects, creature.side, creature.card, 'on_turn_end')
+      cleanupDead()
+    }
   }
 
   function findCreature(instanceId: number): BoardCreature | null {
@@ -249,12 +295,52 @@ export function useBattle(config: BattleConfig) {
     return side === fromPerspective ? 'your' : "the opponent's"
   }
 
+  /**
+   * Normalize a raw summon payload (from `effect.value`, `effect.card`, or
+   * loosely-shaped JSON) into a CardTemplate. Accepts `name` as an alias for
+   * `title` and fills defaults for missing fields.
+   */
+  function normalizeSummonPayload(raw: unknown): CardTemplate | null {
+    if (!raw || typeof raw !== 'object') return null
+    const r = raw as Record<string, unknown>
+    const title = (r.title ?? r.name) as string | undefined
+    if (!title) return null
+    return {
+      title,
+      description: (r.description as string) ?? '',
+      type: (r.type as CardTemplate['type']) ?? 'creature',
+      manaCost: (r.manaCost as number) ?? 0,
+      image: (r.image as string) ?? '',
+      rarity: (r.rarity as string) ?? 'Common',
+      attack: r.attack as number | undefined,
+      health: r.health as number | undefined,
+      charge: !!r.charge,
+      taunt: !!r.taunt,
+      effects: Array.isArray(r.effects) ? (r.effects as CardEffect[]) : [],
+    }
+  }
+
+  /**
+   * Pick the template a "summon" effect should create. Priority:
+   * embedded `effect.value` object > `effect.card` > the source card itself
+   * (legacy behaviour: summon copies the card that carried the effect).
+   */
+  function resolveSummonTemplate(effect: CardEffect, sourceCard?: CardData): CardTemplate | null {
+    if (effect.value && typeof effect.value === 'object') {
+      const t = normalizeSummonPayload(effect.value)
+      if (t) return t
+    }
+    if (effect.card) return effect.card
+    return sourceCard ? normalizeSummonPayload(sourceCard) : null
+  }
+
   // --- Effect resolution ---
   function resolveEffect(effect: CardEffect, caster: Side, sourceCard?: CardData) {
     const target = entityFor(effect.target, caster)
 
-    // Apply Storm scaling if requested.
-    let value = effect.value
+    // Apply Storm scaling if requested. `value` is numeric for every action
+    // except "summon", where it may carry an embedded card template instead.
+    let value = typeof effect.value === 'number' ? effect.value : 0
     if (effect.scaleBy === 'cardsPlayedThisTurn') {
       value = value * state.cardsPlayedThisTurn
     } else if (effect.scaleBy === 'boardCount') {
@@ -297,13 +383,24 @@ export function useBattle(config: BattleConfig) {
           log(`${t.name} — +${value} shield`)
           break
         case 'summon': {
-          const template = effect.card ?? (sourceCard as unknown as CardTemplate)
+          const template = resolveSummonTemplate(effect, sourceCard)
           if (!template) break
+          // 'self'/'all' summon for the caster; 'opponent'/'player' redirect.
+          const summonSide: Side =
+            effect.target === 'opponent'
+              ? (caster === 'player' ? 'opponent' : 'player')
+              : effect.target === 'player'
+                ? 'player'
+                : caster
+          if (boardForSide(summonSide).length >= MAX_BOARD_SIZE) {
+            log(`${subject(summonSide)}'s board is full — ${template.title} is not summoned`)
+            break
+          }
           const card: CardData = { ...template, id: cardIdCounter++, effects: (template.effects ?? []).map(e => ({ ...e })) }
           const maxHp = card.health && card.health > 0 ? card.health : 1
           const creature: BoardCreature = {
             instanceId: creatureInstanceCounter++,
-            side: caster,
+            side: summonSide,
             card,
             attack: card.attack ?? 0,
             hp: maxHp,
@@ -312,10 +409,12 @@ export function useBattle(config: BattleConfig) {
             canAttack: !!card.charge,
             summoningSick: !card.charge,
             taunt: !!card.taunt,
+            // Effect-summoned tokens are exiled on death, never discarded.
+            exileOnDeath: true,
           }
-          if (caster === 'player') state.playerBoard = [...state.playerBoard, creature]
+          if (summonSide === 'player') state.playerBoard = [...state.playerBoard, creature]
           else state.opponentBoard = [...state.opponentBoard, creature]
-          log(`${subject(caster)} summons ${card.title}`)
+          log(`${subject(summonSide)} summons ${card.title}`)
           break
         }
         case 'add_copy': {
@@ -363,9 +462,10 @@ export function useBattle(config: BattleConfig) {
     checkOutcome()
   }
 
-  function resolveEffects(effects: CardEffect[], caster: Side, sourceCard?: CardData) {
+  function resolveEffects(effects: CardEffect[], caster: Side, sourceCard?: CardData, trigger: EffectTrigger = 'on_play') {
     for (const effect of effects) {
       if (state.winner) break
+      if ((effect.trigger ?? 'on_play') !== trigger) continue
       resolveEffect(effect, caster, sourceCard)
     }
     markChanged()
@@ -663,6 +763,12 @@ export function useBattle(config: BattleConfig) {
   async function endTurn() {
     if (state.phase !== 'player' || state.winner || busy.value) return
     busy.value = true
+    // End-of-turn triggers for the player whose turn is ending.
+    triggerTurnEndEffects('player')
+    if (state.winner) {
+      busy.value = false
+      return
+    }
     state.phase = 'opponent'
     log(`${possessive(state.opponent.name)} turn`)
     startTurn('opponent')
@@ -688,6 +794,13 @@ export function useBattle(config: BattleConfig) {
     }
 
     await delay(opponentDelay * 0.6)
+    // The opponent's turn is ending — resolve its on_turn_end effects
+    // before control returns to the player.
+    triggerTurnEndEffects('opponent')
+    if (state.winner) {
+      busy.value = false
+      return
+    }
     state.turn += 1
     startTurn('player')
     drawCard('player')

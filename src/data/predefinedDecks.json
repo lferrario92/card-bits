@@ -928,5 +928,30 @@
         "description": "Curación neutra básica comodín"
       }
     ]
+  },
+  {
+    "id": "dummy",
+    "name": "Dummy deck",
+    "description": "Test deck with no harm",
+    "cards": [
+      {
+        "name": "Barrera Absoluta",
+        "image": "/local_cards/achis/16.jpg",
+        "type": "spell",
+        "manaCost": 2,
+        "effects": [
+          {
+            "value": 5,
+            "action": "shield",
+            "target": "self"
+          }
+        ],
+        "rarity": "Common",
+        "attack": 0,
+        "health": 0,
+        "charge": true,
+        "description": "Otorga un escudo defensivo sólido"
+      }
+    ]
   }
 ]

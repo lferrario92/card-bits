@@ -4,6 +4,14 @@ export type EffectTarget = 'opponent' | 'player' | 'self' | 'all'
 
 export type EffectAction = 'damage' | 'heal' | 'shield' | 'summon' | 'add_copy' | 'draw' | 'buff_board'
 
+/**
+ * When an effect fires:
+ * - 'on_play'     -> immediately when the card is played (default)
+ * - 'on_death'    -> when the creature hosting it reaches 0 HP (Deathrattle)
+ * - 'on_turn_end' -> at the end of its controller's turn
+ */
+export type EffectTrigger = 'on_play' | 'on_death' | 'on_turn_end'
+
 export type Side = 'player' | 'opponent'
 
 /**
@@ -15,12 +23,13 @@ export type Side = 'player' | 'opponent'
  *     "player"   -> the player entity (absolute)
  *     "self"     -> the caster's own side (relative to who played the card)
  * - action: what happens.
- * - value:  amount applied.
+ * - value:  amount applied. For "summon" it may instead be a full card
+ *   template object describing the token to create.
  */
 export interface CardEffect {
   target: EffectTarget
   action: EffectAction
-  value: number
+  value: number | CardTemplate
   /**
    * For "summon" / "add_copy": the card template to instantiate.
    */
@@ -38,6 +47,10 @@ export interface CardEffect {
    * For "buff_board": which stat(s) to modify.
    */
   statTarget?: 'attack' | 'health' | 'both'
+  /**
+   * When this effect triggers. Defaults to 'on_play' when omitted.
+   */
+  trigger?: EffectTrigger
 }
 
 export interface CardData {
@@ -102,6 +115,11 @@ export interface BoardCreature {
   summoningSick: boolean
   /** Taunt: must be targeted first. */
   taunt?: boolean
+  /**
+   * True for creatures summoned by an effect (tokens). When they die they are
+   * exiled instead of going to the discard pile, so they can't flood the deck.
+   */
+  exileOnDeath?: boolean
 }
 
 /** Where a creature attack can be directed. */

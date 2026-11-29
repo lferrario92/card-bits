@@ -48,6 +48,19 @@ const view = computed(() => (props.card as any)?.cards
     })()
   )
 
+const getEffectValue = (effect: any) => {
+  if (effect.scaleBy) {
+    return effect.value
+  }
+  if (effect.action === 'buff_board') {
+    return effect.value + '+'
+  }
+  if (typeof effect.value === 'object' && effect.value !== null) {
+    return effect.value.name ?? effect.value.title
+  }
+  return effect.value
+}
+
 const rarityBorderClass = computed(() => {
   const rarity = view.value.cards.rarity?.toLowerCase()
   switch (rarity) {
@@ -142,10 +155,11 @@ const rarityBorderClass = computed(() => {
         >
           <span class="text-gray-400">Effects:</span>
           <div v-for="(effect, idx) in view.cards.tcg_combat_data.effects" :key="idx" class="text-gray-300">
-            {{ effect.action }} {{ effect.value }} to {{ effect.target === 'all' ? 'all' : effect.target }} <span v-if="effect.statTarget">({{ effect.statTarget }})</span>
+            {{ effect.action }} {{ getEffectValue(effect) }} to {{ effect.target === 'all' ? 'all' : effect.target }} <span v-if="effect.statTarget">({{ effect.statTarget }})</span>
             <span v-if="(effect as any).scaleBy" class="text-yellow-300">
               × {{ (effect as any).scaleBy === 'cardsPlayedThisTurn' ? 'cards played' : ((effect as any).scaleTarget ?? 'self') + ' board' }}
             </span>
+            <span v-if="effect.trigger" class="text-cyan-300"> [{{ effect.trigger }}]</span>
           </div>
         </div>
       </div>
