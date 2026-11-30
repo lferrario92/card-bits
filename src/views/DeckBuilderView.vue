@@ -362,7 +362,7 @@ function closeCardModal() {
       <div v-else-if="cardsError" class="text-center text-sm text-rose-600 dark:text-rose-400">{{ cardsError }}</div>
       <div v-else class="grid grid-cols-1 gap-4">
         <div
-          v-for="deck in predefinedDecks"
+          v-for="deck in predefinedDecks.filter(deck => deck.cards.length >= 10)"
           :key="deck.id"
           class="rounded-2xl border shadow-sm overflow-hidden bg-white dark:bg-gray-800"
           :class="hasAllCards(deck.cards) ? 'border-primary ring-2 ring-primary/40' : 'border-gray-200 dark:border-gray-700'"
@@ -387,9 +387,9 @@ function closeCardModal() {
 
             <button
               @click="usePredefinedDeck(deck)"
-              :disabled="!hasAllCards(deck.cards)"
+              :disabled="!hasAllCards(deck.cards) || deck.cards.length <= 10"
               class="w-full py-2 rounded-lg text-sm font-semibold transition"
-              :class="hasAllCards(deck.cards) ? 'bg-primary text-white active:scale-[0.98]' : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'"
+              :class="hasAllCards(deck.cards) && deck.cards.length > 10 ? 'bg-primary text-white active:scale-[0.98]' : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'"
             >
               {{ hasAllCards(deck.cards) ? 'Use Deck' : 'Collect all cards first' }}
             </button>
