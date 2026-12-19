@@ -24,6 +24,8 @@ const cardsError = ref('')
 const filterMenuOpen = ref(false)
 const filterType = ref<'all' | 'creature' | 'spell'>('all')
 const filterManaCost = ref<'all' | 1 | 2 | 3 | 4 | 5 | 6 | 7>('all')
+const filterCharge = ref<'all' | 'has' | 'no'>('all')
+const filterTaunt = ref<'all' | 'has' | 'no'>('all')
 
 // --- Daily credit timer -----------------------------------------------------
 // Credits are awarded twice a day, so the countdown runs 12h → 0 and resets
@@ -118,6 +120,22 @@ const filteredCards = computed(() => {
     // Filter by mana cost
     if (filterManaCost.value !== 'all' && combatData.manaCost !== filterManaCost.value) {
       return false
+    }
+
+    // Filter by charge
+    if (filterCharge.value !== 'all') {
+      const hasCharge = combatData.charge === true
+      const noCharge = combatData.charge === false || combatData.charge === undefined
+      if (filterCharge.value === 'has' && !hasCharge) return false
+      if (filterCharge.value === 'no' && !noCharge) return false
+    }
+
+    // Filter by taunt
+    if (filterTaunt.value !== 'all') {
+      const hasTaunt = combatData.taunt === true
+      const noTaunt = combatData.taunt === false || combatData.taunt === undefined
+      if (filterTaunt.value === 'has' && !hasTaunt) return false
+      if (filterTaunt.value === 'no' && !noTaunt) return false
     }
 
     return true
@@ -346,9 +364,65 @@ async function onSignOut() {
               </div>
             </div>
 
+            <!-- Charge Filter -->
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">Charge</label>
+              <div class="flex gap-2">
+                <button
+                  @click="filterCharge = 'all'"
+                  :class="filterCharge === 'all' ? 'bg-primary text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300'"
+                  class="px-3 py-1 rounded-lg text-xs font-medium transition-colors"
+                >
+                  All
+                </button>
+                <button
+                  @click="filterCharge = 'has'"
+                  :class="filterCharge === 'has' ? 'bg-primary text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300'"
+                  class="px-3 py-1 rounded-lg text-xs font-medium transition-colors"
+                >
+                  ⚡ Has Charge
+                </button>
+                <button
+                  @click="filterCharge = 'no'"
+                  :class="filterCharge === 'no' ? 'bg-primary text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300'"
+                  class="px-3 py-1 rounded-lg text-xs font-medium transition-colors"
+                >
+                  No Charge
+                </button>
+              </div>
+            </div>
+
+            <!-- Taunt Filter -->
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">Taunt</label>
+              <div class="flex gap-2">
+                <button
+                  @click="filterTaunt = 'all'"
+                  :class="filterTaunt === 'all' ? 'bg-primary text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300'"
+                  class="px-3 py-1 rounded-lg text-xs font-medium transition-colors"
+                >
+                  All
+                </button>
+                <button
+                  @click="filterTaunt = 'has'"
+                  :class="filterTaunt === 'has' ? 'bg-primary text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300'"
+                  class="px-3 py-1 rounded-lg text-xs font-medium transition-colors"
+                >
+                  🛡 Has Taunt
+                </button>
+                <button
+                  @click="filterTaunt = 'no'"
+                  :class="filterTaunt === 'no' ? 'bg-primary text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300'"
+                  class="px-3 py-1 rounded-lg text-xs font-medium transition-colors"
+                >
+                  No Taunt
+                </button>
+              </div>
+            </div>
+
             <!-- Clear Filters -->
             <button
-              @click="filterType = 'all'; filterManaCost = 'all'"
+              @click="filterType = 'all'; filterManaCost = 'all'; filterCharge = 'all'; filterTaunt = 'all'"
               class="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
             >
               Clear all filters
