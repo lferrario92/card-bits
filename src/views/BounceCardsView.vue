@@ -10,8 +10,9 @@ import { useDecks } from '@/game/useDecks'
 import { supabase } from '@/lib/supabase'
 
 import type { BoardCreature } from '@/game/types'
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch, shallowRef } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import type { BattleState } from '@/game/useBattle'
 
 const router = useRouter()
 const route = useRoute()
@@ -67,8 +68,33 @@ async function revealOpponentCard(card: CardData): Promise<void> {
 }
 
 // --- Controller (uniform AI / host / guest interface) ---
-let controller: BattleController
+// shallowRef: online init awaits a Supabase lookup before the controller
+// exists, so every consumer must tolerate null until then.
+const controller = shallowRef<BattleController | null>(null)
 let destroyOnline: (() => void) | null = null
+
+/** Placeholder state read by computeds while the controller initializes. */
+const EMPTY_STATE: BattleState = {
+  player: { name: 'You', hp: 30, maxHp: 30, shield: 0, mana: 0, maxMana: 0 },
+  opponent: { name: 'Opponent', hp: 30, maxHp: 30, shield: 0, mana: 0, maxMana: 0 },
+  playerBoard: [],
+  opponentBoard: [],
+  hand: [],
+  drawPile: [],
+  discardPile: [],
+  opponentHand: [],
+  opponentDrawPile: [],
+  opponentDiscardPile: [],
+  turn: 1,
+  phase: 'player',
+  winner: null,
+  log: [],
+  cardsPlayedThisTurn: 0,
+  hasConvertedCardThisTurn: false,
+  hasDrawnCardWithManaThisTurn: false,
+  nextCardManaDiscount: 0,
+  lastBattleEvent: null,
+}
 
 async function initController() {
   if (isOnline) {
@@ -97,10 +123,10 @@ async function initController() {
       opponentMaxHp: 30,
       onOpponentPlay: (card) => revealOpponentCard(card),
     })
-    controller = online.controller
+    controller.value = online.controller
     destroyOnline = online.destroy
   } else {
-    controller = createAiController(playerDeck, [...enemy.deck], {
+    controller.value = createAiController(playerDeck, [...enemy.deck], {
       opponentName: enemy.name,
       opponentMaxHp: enemy.hp,
       onOpponentPlay: (card) => revealOpponentCard(card),
@@ -113,28 +139,28 @@ async function initController() {
 initController()
 
 async function playerPlayCard(card: CardData): Promise<boolean> {
-  return controller.playCard(card)
+  return controller.value ? controller.value.playCard(card) : Promise.resolve(false)
 }
 
 async function playerDrawForMana() {
-  const ok = await controller.drawCardForMana()
+  const ok = await controller.value?.drawCardForMana()
   if (ok) flash('Drew a card for 3 mana')
   else flash('Cannot draw')
 }
 
 function playerAttack(attackerId: number, target: BoardCreature | 'hero'): boolean {
-  return controller.attack(attackerId, target === 'hero' ? { type: 'hero' } : { type: 'creature', instanceId: target.instanceId })
+  return controller.value?.attack(attackerId, target === 'hero' ? { type: 'hero' } : { type: 'creature', instanceId: target.instanceId }) ?? false
 }
 
 function playerEndTurn() {
-  controller.endTurn()
+  void controller.value?.endTurn()
 }
 
 function playerReset() {
-  controller.reset()
+  controller.value?.reset()
 }
 
-const state = computed(() => controller.state)
+const state = computed(() => controller.value?.state ?? EMPTY_STATE)
 
 watch(() => state.value.lastBattleEvent?.seq, (seq, prev) => {
   if (!seq || seq === prev) return
@@ -145,12 +171,12 @@ watch(() => state.value.lastBattleEvent?.seq, (seq, prev) => {
     ;(burnFlash as any)._t = window.setTimeout(() => (burnFlash.value = false), 900)
   }
 })
-const busy = computed(() => controller.busy.value)
-const isPlayerTurn = computed(() => controller.isPlayerTurn.value)
-const isOver = computed(() => controller.isOver.value)
-const reward = computed(() => controller.reward.value)
-const canDraw = computed(() => controller.canDraw.value)
-const playerTurnLabel = computed(() => controller.playerTurnLabel.value)
+const busy = computed(() => controller.value?.busy.value ?? false)
+const isPlayerTurn = computed(() => controller.value?.isPlayerTurn.value ?? false)
+const isOver = computed(() => controller.value?.isOver.value ?? false)
+const reward = computed(() => controller.value?.reward.value ?? 'none')
+const canDraw = computed(() => controller.value?.canDraw.value ?? false)
+const playerTurnLabel = computed(() => controller.value?.playerTurnLabel.value ?? '')
 
 console.log('[view]', isOnline ? `online-${onlineRole}` : 'ai', 'phase=', state.value.phase, 'hand=', state.value.hand.length, 'oppName=', state.value.opponent.name, 'isPlayerTurn=', isPlayerTurn.value)
 
@@ -214,7 +240,7 @@ async function convertSelectedCard() {
   if (!card || !isPlayerTurn.value) return
   selectedCard.value = null
   attackerId.value = null
-  const ok = await controller.convertCard(card)
+  const ok = controller.value ? await controller.value.convertCard(card) : false
   if (ok) flash('Converted to +1 mana')
   else flash('Cannot convert')
 }
